@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "application": "Cursor Keep",
+  "version": "2.0.0",
+  "sourceBytesMatchTestedSnapshot": true,
+  "algorithm": "SHA256 of sorted UTF8(path + NUL + gitBlobID + LF) for the listed implementation/build/test/asset files",
+  "sha256": "2fa7beb04c4f90f1fadae9b7c73406dbc2c728235395802f1af350be8c679c6b",
+  "files": [
+    {
+      "path": "build.ts",
+      "blob": "c6b112c55ed620b65bbbb7e708d0e7e366078100"
+    },
+    {
+      "path": "bun.lock",
+      "blob": "5e09adb309cfebc5e09697ada4d969d019476a9e"
+    },
+    {
+      "path": "dmg.ts",
+      "blob": "130caaf13482f3858275da0d9f0d1abbd04febf1"
+    },
+    {
+      "path": "icon.ts",
+      "blob": "98d907b8d6ffcb3e3f8caa5927122e19967700e0"
+    },
+    {
+      "path": "native/Package.swift",
+      "blob": "196614052338f960ecbde3df026a6eec184af1d0"
+    },
+    {
+      "path": "native/Sources/CursorKeep/BridgeTrust.json",
+      "blob": "b30f78684a4703ea762f81881e1ce40f972b0e73"
+    },
+    {
+      "path": "native/Sources/CursorKeep/FixtureCapture.swift",
+      "blob": "297a7a3d76cb96eccff4d3e79ccb63c789ee0cd9"
+    },
+    {
+      "path": "native/Sources/CursorKeep/LegacyBridge.swift",
+      "blob": "c2a10340eeb1918252314915cb9fda97aa7c1200"
+    },
+    {
+      "path": "native/Sources/CursorKeep/Model.swift",
+      "blob": "c77b3c718e1c4c4d11cd138c04f721877a749cb5"
+    },
+    {
+      "path": "native/Sources/CursorKeep/Platform.swift",
+      "blob": "c4e9402f91b4e6ce15d227581ea8fb470edd5cfe"
+    },
+    {
+      "path": "native/Sources/CursorKeep/Views.swift",
+      "blob": "ea292fb23f6195cf641d05ad457cf1dcf0afc3c5"
+    },
+    {
+      "path": "native/Sources/CursorKeep/main.swift",
+      "blob": "075b9cf01e1fe180946e00ec6c25d83c0db1bcd7"
+    },
+    {
+      "path": "native/Sources/KeepCore/FixturePolicy.swift",
+      "blob": "65b5bdbab721fd09a8f88e42bedd2b01116a1972"
+    },
+    {
+      "path": "native/Sources/KeepCore/LaunchContext.swift",
+      "blob": "39013c91c0c389cf0919f28205490d3c3495316e"
+    },
+    {
+      "path": "native/Sources/KeepCore/Notes.swift",
+      "blob": "4519d38f961a6222c54a63560774e81ed6b3c257"
+    },
+    {
+      "path": "native/Sources/KeepCore/Shortcut.swift",
+      "blob": "5143bdde411cdafed3aa16312ce3f2aa7552be56"
+    },
+    {
+      "path": "native/Sources/KeepCore/Store.swift",
+      "blob": "900403b3af338763fbe0f5e6058448f6c6ff7fe1"
+    },
+    {
+      "path": "native/Sources/KeepSystemFixture/Fixture.swift",
+      "blob": "36950938e63df94d66be8086779ea4bb76d1b2e0"
+    },
+    {
+      "path": "native/Tests/KeepCoreTests/CoreTests.swift",
+      "blob": "d267bc9225af2ef3bac86972e9d14549e4a2d8d1"
+    },
+    {
+      "path": "native/Tests/KeepCoreTests/FixturePolicyTests.swift",
+      "blob": "0b5e77dc0a78c51c3a86220b0958abc85eda4c23"
+    },
+    {
+      "path": "native/benchmark.ts",
+      "blob": "ec2a8e4822e5c8ae5fce0bdea52f398bf9663fbc"
+    },
+    {
+      "path": "native/build.ts",
+      "blob": "92abf183be48c3ee2fa8e70bf144a9570bcd8b2c"
+    },
+    {
+      "path": "native/fixture-app.ts",
+      "blob": "2e6a159cda99fec17b7ef780ac4da1d27c19f4e1"
+    },
+    {
+      "path": "native/fixture-positive.ts",
+      "blob": "3c6dd946f8e1dc5b6511ebb24f5cfc010a1cbf23"
+    },
+    {
+      "path": "native/fixture.ts",
+      "blob": "5f7fe8dfff283ff86e254de57f0443433212aa11"
+    },
+    {
+      "path": "native/legacy-bridge.ts",
+      "blob": "b361fd166717acc03c6fdd3f2d4e0c2297551789"
+    },
+    {
+      "path": "native/process.test.ts",
+      "blob": "3c58fcbe2732102b437cffd129f1d615aa9376f9"
+    },
+    {
+      "path": "native/process.ts",
+      "blob": "0edfe36164753740f2dbc6c7758d21978726121d"
+    },
+    {
+      "path": "native/runtime.ts",
+      "blob": "9075fd22b468fe65927d3e4ea12131c9094503b0"
+    },
+    {
+      "path": "native/system-fixture.ts",
+      "blob": "a87a73287c5cdb8242239901490bd84cbfae0f2e"
+    },
+    {
+      "path": "native/verify-package.ts",
+      "blob": "0c6ca2c6c4ddb8720cc71c6b8e0af2b990fc2b7b"
+    },
+    {
+      "path": "native/verify.ts",
+      "blob": "1d1e6283c799970221dd237828e2f11f271421d7"
+    },
+    {
+      "path": "package.json",
+      "blob": "c0b0eca1b9aad4e982bb75d3c0dcdc716ae24063"
+    },
+    {
+      "path": "site/assets/app-preview.png",
+      "blob": "a77917f4c445b83a68ceba6fd221385167878e72"
+    },
+    {
+      "path": "site/build.ts",
+      "blob": "79465581a6048e3eab89f558150bf7b48b780088"
+    },
+    {
+      "path": "site/release.json",
+      "blob": "82646200a73ef75ef59aa9cf3d99c73d0fc8368e"
+    },
+    {
+      "path": "site/style.ts",
+      "blob": "81b870b2484ddb930615604a066bde52b4e647af"
+    },
+    {
+      "path": "src/identity.test.ts",
+      "blob": "e68b01762a9d6aaa183b9cd9e0bcb4ff2ad90cdb"
+    },
+    {
+      "path": "src/identity.ts",
+      "blob": "097e7859317bffbf2d3ea7c9074f32212ae3196f"
+    },
+    {
+      "path": "src/main.ts",
+      "blob": "6f6dd21a2ad97a83c94c4180eac74be2d862dfbd"
+    },
+    {
+      "path": "src/preload.ts",
+      "blob": "aff18e72b55c9ef11b8ef241bc636302450bb3ea"
+    },
+    {
+      "path": "src/shortcut.test.ts",
+      "blob": "118b94c82f6d79c7469ca19da561e06e8337f04b"
+    },
+    {
+      "path": "src/shortcut.ts",
+      "blob": "131cc754a862ff60af2dbb11f2c24483b8d8deff"
+    },
+    {
+      "path": "src/store.test.ts",
+      "blob": "986d408ecebddb46392f3076dd39d1d3d0774103"
+    },
+    {
+      "path": "src/store.ts",
+      "blob": "edd4574f9f083622b76e598e7dc6ac584f690e1a"
+    },
+    {
+      "path": "src/style.ts",
+      "blob": "a3fb0e290ec28c8d65d3abdf6558eabeec98c875"
+    },
+    {
+      "path": "tsconfig.json",
+      "blob": "98e882e7bf4e7416197c7444e603a3b6c0db0d07"
+    }
+  ]
+}

@@ -1,10 +1,17 @@
 import { app, BrowserWindow, Tray, Menu, nativeImage, globalShortcut, screen, ipcMain, safeStorage, dialog } from 'electron';
 import { join } from 'node:path';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync, realpathSync, writeSync } from 'node:fs';
 import { Store, position } from './store';
 import {defaultShortcut,shortcutLabel,changeShortcut} from './shortcut';
 import {configureIdentity} from './identity';
 const testRoot=process.env.CURSOR_KEEP_TEST_DIR??process.env.CURSOR_NOTES_TEST_DIR;
+// A GUI automation clone must never fall through into a normal personal launch.
+if(existsSync(join(process.resourcesPath,'native-migration-fixture-only'))){
+ let isolated=false;try{const root=testRoot&&realpathSync(testRoot);isolated=Boolean(root?.startsWith('/private/tmp/keep-'));}catch{}
+ const mode=['--benchmark','--self-test','--validate-native-recovery','--hold-migration-fixture','--fixture-guard-check'].some(flag=>process.argv.includes(flag));
+ if(!isolated||!mode||!process.argv.includes('--use-mock-keychain')){writeSync(2,'CURSOR_KEEP_FIXTURE_GUARD_REJECT\n');process.exit(78);}
+ if(process.argv.includes('--fixture-guard-check'))process.exit(0);
+}
 const test=process.argv.includes('--self-test')&&Boolean(testRoot);
 if(!configureIdentity(app,testRoot)){app.quit();}else{
 let win:BrowserWindow,tray:Tray,store:Store,timer:ReturnType<typeof setTimeout>|undefined,closing=false,ready=false;
@@ -26,9 +33,12 @@ function status(){writeFileSync(join(app.getPath('userData'),'status.json'),JSON
 app.on('window-all-closed',()=>{});app.on('second-instance',open);app.on('activate',()=>{if(ready&&!win.isVisible())open();});app.on('will-quit',()=>globalShortcut.unregisterAll());
 app.on('before-quit',event=>{if(closing||!ready)return;event.preventDefault();void flush().then(()=>{closing=true;app.quit();}).catch(()=>{win.show();dialog.showMessageBox(win,{type:'error',message:'Your note hasn’t been saved.',detail:'Keep Cursor Keep open and retry saving. Your text is still in the editor.',buttons:['Keep open']});});});
 app.whenReady().then(async()=>{
+ if(process.argv.includes('--hold-migration-fixture')&&testRoot){writeFileSync(join(testRoot,'locked'),'1');setTimeout(()=>app.quit(),15000);return;}
  app.dock?.hide();
  if(!await safeStorage.isAsyncEncryptionAvailable())throw Error('Keychain unavailable');
  store=new Store(join(app.getPath('userData'),'notes.encrypted'),cipher);await store.load();
+ if(process.argv.includes('--validate-native-recovery')&&testRoot){writeFileSync(join(testRoot,'recovery-read.json'),JSON.stringify({version:store.data.version,notes:store.data.notes.map(n=>({id:n.id,updated:n.updated})),trash:store.data.trash?.map(n=>({id:n.id,updated:n.updated})),active:store.data.active,reopen:store.data.reopen,shortcut:store.data.shortcut}));closing=true;app.quit();return;}
+ if(process.argv.includes('--benchmark')&&testRoot){store.data.shortcut='CommandOrControl+Control+Alt+Shift+0';store.edit(store.data.active,'Project notes\nReview the prototype.');await store.save();}
  win=new BrowserWindow({width:350,height:390,show:false,frame:false,resizable:false,skipTaskbar:true,alwaysOnTop:true,roundedCorners:true,transparent:true,vibrancy:'popover',visualEffectState:'active',backgroundColor:'#00000000',webPreferences:{preload:join(app.getAppPath(),'dist/preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());win.webContents.session.setPermissionRequestHandler((_w,_p,cb)=>cb(false));win.webContents.session.webRequest.onBeforeRequest((d,cb)=>cb({cancel:/^https?:/i.test(d.url)}));
  win.on('blur',()=>{if(!test)void hide().catch(()=>{win.show();});});
@@ -47,6 +57,7 @@ app.whenReady().then(async()=>{
  ready=true;status();
  if(test){await selfTest();return;}
  if(!app.getLoginItemSettings().wasOpenedAtLogin)await toggle();
+ if(process.argv.includes('--benchmark')&&testRoot){writeFileSync(join(testRoot,'ready'),'1');writeFileSync(join(testRoot,'popup.png'),(await win.webContents.capturePage()).toPNG());}
 }).catch(()=>{dialog.showErrorBox('Cursor Keep couldn’t open','Saved notes have been preserved. Check Keychain access and reopen the app.');closing=true;app.quit();});
 async function selfTest(){
  const assertions:Record<string,boolean>={};const wait=()=>new Promise(r=>setTimeout(r,300));
