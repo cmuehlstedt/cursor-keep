@@ -2,3 +2,14 @@ node_modules/
 dist/
 site/dist/
 .DS_Store
+native/.build/
+native/artifacts/
+native/evidence/
+native/fixture-runtime.json
+
+# Machine-local migration review records
+/ISA.md
+/native/*-REVIEW.json
+/native/FINAL-VERIFICATION.json
+/native/UI-REBUILD.json
+/native/evidence/

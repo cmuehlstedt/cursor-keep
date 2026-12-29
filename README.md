@@ -1,3 +1,11 @@
+# Cursor Keep Swift migration
+
+This migration branch includes the native SwiftUI/AppKit 2.0.0 preview. See the [native build and recovery guide](native/README.md) and [verification limits](native/VERIFICATION.md). The implementation and test bytes match the tested local Swift snapshot; private workstation audit records are excluded.
+
+The preserved Electron project documentation follows. Its existing release/download links refer to the original Electron distribution.
+
+---
+
 # Cursor Keep
 
 Cursor Keep is a small macOS note editor that opens beside the pointer. Press **⌘⇧N** to start writing. Notes save automatically on your Mac.
