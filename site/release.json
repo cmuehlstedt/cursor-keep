@@ -1,1 +1,11 @@
-{"version":"1.2.2","file":"Cursor-Keep-1.2.2-arm64.dmg"}
+{
+  "version": "2.0.0",
+  "file": "Cursor-Keep-2.0.0-arm64-preview.dmg",
+  "bytes": 567456,
+  "sha256": "160f8a828c5a36b6fcbd874711ded0db91e423dc668a72475fba0ee2613e12da",
+  "migration": {
+    "file": "Cursor-Keep-Legacy-Migration-2.0.0-arm64.dmg",
+    "bytes": 130539899,
+    "sha256": "74cbdd8e965d3ea92047e18bb0c36eca9ce84280f585f073ba4866a4f3ddde30"
+  }
+}
