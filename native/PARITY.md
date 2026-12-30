@@ -1,7 +1,7 @@
-# Cursor Keep parity scope
+# Native compatibility scope
 
-The native implementation retains the original product identity, icon and supported workflows. The original Electron/TypeScript source is retained as the reference. Version 2.0.0 is a native preview.
+Cursor Keep now builds the SwiftUI/AppKit implementation by default. Native Swift application/UI code is preserved during the source cleanup; the original Electron app is retained only in Git history.
 
-Editor, list, settings and shortcut-recorder states. Complete appearance variants and private-data adoption are not verified.
+Editor, notes list, settings and shortcut recorder have previously received scoped rendered review. Complete appearance/interaction variants and private-data adoption remain unverified. The default checks do not repeat those visual reviews or compare against an Electron baseline.
 
-Automated fixtures cover the behaviors named in the test sources; local rendered reviews cover only their observed states. Full appearance and behavior identity is not established. Test fixtures never establish that private-data adoption or untested hardware succeeds. See [verification](VERIFICATION.md) and [build/recovery guidance](README.md).
+Encrypted legacy-format conversion and recovery remain available through the separately installed [migration-only utility](../tools/legacy-migration/README.md). It is not a normal native runtime dependency. See [verification scope](VERIFICATION.md).

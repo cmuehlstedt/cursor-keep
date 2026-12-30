@@ -1,23 +1,15 @@
-# Cursor Keep Swift preview
+# Native Cursor Keep
 
-This branch contains the native SwiftUI/AppKit implementation for version 2.0.0. Original Electron/TypeScript source remains available in this repository.
+The Swift package in this directory is the primary application. Run `bun install --frozen-lockfile` and `bun run build` from the repository root. The builder uses two Swift compilation jobs and produces native DMG/ZIP containers in `native/artifacts`. `bun run dmg` runs the same native packaging path. Neither command installs or requires Electron.
 
-## Build and verify
+`bun run test` runs Swift tests with two jobs and the remaining Bun tests. `bun run verify` additionally typechecks, packages/verifies the native app and builds the static website. Tests use disposable state; default verification excludes GUI, system-Keychain, login, private-data adoption and Electron comparisons.
 
-Use macOS with Xcode command-line tools and Bun installed:
+## Optional archive compatibility
 
-```sh
-bun install --frozen-lockfile
-bun native/build.ts
-bun native/verify.ts
-```
+The old app source is removed. Only the [isolated migration utility](../tools/legacy-migration/README.md) retains Electron safeStorage compatibility. Its optional build generates a helper signature pin and rebuilds the matching native app. A later native-only build preserves that pin but does not package the helper. Keep matching app/helper artifacts together for recovery.
 
-The builder produces the native application in a temporary build directory and DMG/ZIP previews under `native/artifacts`. Preview signing is ad hoc and unnotarized. Normal app runtime uses system frameworks; Bun is a build/test dependency. The deployment target is macOS13, and the preview distribution is Apple Silicon. Intel cross-compilation passed locally; Intel hardware and older-macOS runtime remain untested.
+## Separate integration tools
 
-## Data and recovery
+`native/fixture-app.ts` constructs a marked, unique-identity native-only GUI clone and probes its early argument guard. It does not grant a GUI lease. `native/fixture-positive.ts` and `native/fixture.ts` are GUI checks requiring an exclusive lease; the latter additionally requires the optional helper. `native/system-fixture.ts` changes disposable system integration and is explicitly outside default verification. Never use any fixture tool against private data or normal installed apps.
 
-Quit the Electron app before normal adoption. Retain the original application and its data backup. Native stores use a separate versioned location; synthetic import, interrupted-write/restart and recovery checks were run. Actual private-data adoption and original permission prompts have not been tested. The legacy encrypted-data bridge is a separate migration utility; it is not a dependency of normal native runtime.
-
-Verification tools use disposable synthetic roots and guarded fixture-only applications. Never point fixture tools at private stores or open a normal distributable for a synthetic GUI review.
-
-See [verification scope](VERIFICATION.md), [parity scope](PARITY.md) and the [source binding](PUBLIC-SOURCE.json). Machine-local audit records and private execution history are intentionally not part of this public branch.
+Keep backups of old notes and original app until conversion/recovery is verified. Native stores are separate. macOS 13 is the deployment target, not proof of runtime compatibility on every OS or Intel hardware. Packages are ad-hoc signed and unnotarized.

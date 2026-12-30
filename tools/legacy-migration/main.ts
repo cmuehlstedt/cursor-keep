@@ -1,17 +1,17 @@
 import {app,safeStorage} from 'electron';
-import {readFileSync,lstatSync} from 'node:fs';
+import {readFileSync,lstatSync,writeFileSync} from 'node:fs';
 import {join,isAbsolute} from 'node:path';
 import {createHash} from 'node:crypto';
-import {validate} from '../src/store';
+import {validate} from './format';
 function arg(k:string){const i=process.argv.indexOf(k);return i<0?undefined:process.argv[i+1]}
 const root=arg('--store'),mode=arg('--bridge-mode');
-if(!root||!isAbsolute(root)||!['export','rollback','seed','verify'].includes(mode??''))process.exit(2);
-if(['seed','verify'].includes(mode!)&&!process.argv.includes('--use-mock-keychain'))process.exit(2);
+if(!root||!isAbsolute(root)||!['export','rollback','seed','verify','hold'].includes(mode??''))process.exit(2);
+if(['seed','verify','hold'].includes(mode!)&&!process.argv.includes('--use-mock-keychain'))process.exit(2);
 app.setName('Cursor Notes');app.setPath('userData',root!);if(!app.requestSingleInstanceLock())process.exit(3);
 function read(name:string){const p=join(root!,name);if(!lstatSync(p).isFile())throw Error('Regular file required');return readFileSync(p)}
 async function input(){const chunks:Buffer[]=[];for await(const c of process.stdin)chunks.push(Buffer.from(c));return JSON.parse(Buffer.concat(chunks).toString())}
 app.whenReady().then(async()=>{
- app.dock?.hide();if(!await safeStorage.isAsyncEncryptionAvailable())throw Error('Keychain unavailable');let response:unknown;
+ app.dock?.hide();if(mode==='hold'){writeFileSync(join(root!,'locked'),'synthetic lock');return;}if(!await safeStorage.isAsyncEncryptionAvailable())throw Error('Keychain unavailable');let response:unknown;
  if(mode==='export'){
   const bytes=read('notes.encrypted'),status=read('status.json');const data=validate(JSON.parse((await safeStorage.decryptStringAsync(bytes)).result));const meta=JSON.parse(status.toString());if(typeof meta.login!=='boolean')throw Error('Startup metadata missing');
   if(!bytes.equals(read('notes.encrypted')))throw Error('Source changed');response={archive:{...data,login:meta.login},encryptedSource:bytes.toString('base64'),statusSource:status.toString('base64'),sourceDigest:createHash('sha256').update(bytes).digest('hex')};

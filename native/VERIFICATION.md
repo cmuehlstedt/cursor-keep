@@ -1,15 +1,9 @@
-# Cursor Keep verification scope
+# Current verification scope
 
-The published application, build and test inputs are byte-identical to the locally tested Swift source snapshot. [PUBLIC-SOURCE.json](PUBLIC-SOURCE.json) records their Git blob IDs and a reproducible digest. This publication changes documentation and excludes private audit metadata; it does not claim a new CI or hardware run.
+The default `bun run verify` performs Swift core tests, remaining Bun tests, typechecking, the native build, DMG/ZIP signature/checksum/content checks, and the website build. It does not use the removed Electron application or claim historical comparison/benchmark coverage.
 
-| Prior local suite | Passed |
-| --- | ---: |
-| Swift tests | 17 |
-| Bun tests | 19 |
-| Bun assertions | 66 |
+Remaining Bun tests cover process cleanup and extracted legacy archive/shortcut validation. Swift tests cover native core behavior and fixture policy. Optional migration checks use only a mock Keychain and disposable encrypted files; see the [utility guide](../tools/legacy-migration/README.md).
 
-Editor, list, settings and shortcut-recorder states. Complete appearance variants and private-data adoption are not verified.
+GUI appearance/interaction checks, system-service fixtures, actual private-data adoption, permissions, login/reboot and other hardware/OS runtime are outside this default command. Earlier rendered reviews cover only the states they observed; removing legacy source is not a new rendered review. Full appearance/behavior or universal pixel identity remains unestablished.
 
-Rendered checks were scoped comparisons, not proof of universal glyph/pixel identity. Full appearance variants, normal startup with private data, permission prompts, reboot/login and older-macOS/Intel runtime remain unverified. Detailed local measurements and audit receipts were delivered separately and are not embedded in this public source tree.
-
-Run the commands in the [native build guide](README.md) to produce fresh local results. No merge, release or default-branch replacement is represented by this migration branch.
+An earlier unintended normal-mode temporary process was stopped; its personal-data effects remain unknown. Current synthetic checks do not resolve that historical uncertainty.

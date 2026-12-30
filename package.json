@@ -1,29 +1,29 @@
 {
   "name": "cursor-keep",
   "productName": "Cursor Keep",
-  "version": "1.2.2",
+  "version": "2.0.0",
   "private": true,
-  "main": "dist/main.cjs",
   "scripts": {
     "build": "bun build.ts",
-    "test": "bun test",
+    "test": "swift test --package-path native --jobs 2 && bun test",
     "typecheck": "tsc --noEmit",
+    "verify": "bun native/verify.ts",
     "site:build": "bun site/build.ts",
-    "dmg": "bun dmg.ts"
+    "dmg": "bun dmg.ts",
+    "migration:build": "bun native/build.ts --with-legacy-migration",
+    "migration:test": "bun tools/legacy-migration/fixture.ts",
+    "start": "bun native/start.ts",
+    "package": "bun native/build.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/pngjs": "^6.0.5",
-    "electron": "45.8.2",
     "pngjs": "^7.0.0",
     "typescript": "latest",
+    "@resvg/resvg-js": "^2.6.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@resvg/resvg-js": "^2.6.2"
-  },
-  "trustedDependencies": [
-    "electron"
-  ]
+    "@types/react-dom": "^19.3.0"
+  }
 }

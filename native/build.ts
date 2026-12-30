@@ -17,33 +17,11 @@ function plist(path: string, fields: Record<string, string | boolean>) {
   const xml = Object.entries(fields).map(([key, value]) => `<key>${key}</key>${typeof value === 'boolean' ? `<${value}/>` : `<string>${value}</string>`}`).join('\n');
   writeFileSync(path, `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>${xml}</dict></plist>`);
 }
-async function helper() {
-  const source = join(root, 'node_modules/electron/dist/Electron.app');
-  if (!existsSync(source)) return false;
-  const bundle = join(out,'Cursor Keep Legacy Migration.app');
-  if (existsSync(bundle)) rmSync(bundle,{recursive:true});
-  run('/usr/bin/ditto',[source,bundle]);
-  const app = join(bundle,'Contents/Resources/app'); mkdirSync(app,{recursive:true});
-  const result = await Bun.build({entrypoints:[join(native,'legacy-bridge.ts')],target:'node',format:'cjs',external:['electron']});
-  if (!result.success) throw Error(result.logs.join('\n'));
-  writeFileSync(join(app,'migration.cjs'), await result.outputs[0].text());
-  writeFileSync(join(app,'package.json'), JSON.stringify({name:'cursor-notes',productName:'Cursor Notes',version,main:'migration.cjs'}));
-  const info = join(bundle,'Contents/Info.plist');
-  for (const [key,value] of Object.entries({CFBundleDisplayName:'Cursor Keep Legacy Migration',CFBundleName:'Cursor Notes',CFBundleIdentifier:'com.pcbstudios.cursornotes.migration',CFBundleShortVersionString:version,CFBundleVersion:'20000'})) run('/usr/libexec/PlistBuddy',['-c',`Set :${key} ${value}`,info]);
-  run('/usr/bin/xattr',['-cr',bundle]);
-  run('/usr/bin/codesign',['--force','--deep','--sign','-',bundle]);
-  run('/usr/bin/codesign',['--verify','--strict','--deep',bundle]);
-  const signature = Bun.spawnSync(['/usr/bin/codesign','-d','--verbose=4',bundle]);
-  const cdhash = signature.stderr.toString().match(/^CDHash=([0-9a-f]{40})$/m)?.[1];
-  if (!cdhash) throw Error('Could not pin migration utility identity');
-  writeFileSync(join(native,'Sources/CursorKeep/BridgeTrust.json'),JSON.stringify({cdhash}));
-  return true;
-}
-const hasHelper = await helper();
+const hasHelper=process.argv.includes('--with-legacy-migration') ? await (await import('../tools/legacy-migration/build')).buildLegacyHelper(out) : false;
 const scratch=process.env.CURSOR_KEEP_SWIFT_SCRATCH;
 if(scratch&&!scratch.startsWith('/private/tmp/keep-swift-'))throw Error('Swift scratch must be an isolated /private/tmp/keep-swift-* directory');
 // Build products stay with this invocation's owned temporary staging, outside File Provider.
-const swiftBuild=['swift','build','--package-path',native,'-c','release','--scratch-path',scratch??join(out,'swift-scratch')];
+const swiftBuild=['swift','build','--package-path',native,'-c','release','--jobs','2','--scratch-path',scratch??join(out,'swift-scratch')];
 console.log(run('/usr/bin/xcrun',swiftBuild));
 const binaryDirectory = run('/usr/bin/xcrun',[...swiftBuild,'--show-bin-path']).trim();
 const app = join(out,'Cursor Keep.app');
@@ -78,12 +56,6 @@ if (hasHelper) {
 const files = containers.map(file=>({name:file.split('/').pop()!,bytes:statSync(file).size,sha256:createHash('sha256').update(readFileSync(file)).digest('hex')}));
 writeFileSync(join(out,'SHA256SUMS.txt'),files.map(file=>`${file.sha256}  ${file.name}\n`).join(''));
 writeFileSync(join(out,'build.json'),JSON.stringify({version,bundleIdentifier:'com.pcbstudios.cursornotes',deploymentTarget:'13.0',builtArchitecture:architecture,signing:'ad-hoc',notarized:false,optionalLegacyHelper:hasHelper,dmgBytes:statSync(dmg).size,sha256:hash,files},null,2));
-const legacyApp = join(out,'Electron baseline.app');
-if (existsSync(join(root,'dist/Cursor Keep.app'))) {
-  run('/usr/bin/ditto',['--norsrc',join(root,'dist/Cursor Keep.app'),legacyApp]);
-  run('/usr/bin/xattr',['-cr',legacyApp]);
-  run('/usr/bin/codesign',['--verify','--strict','--deep',legacyApp]);
-}
 for (const raw of ['Cursor Keep.app','Cursor Keep Legacy Migration.app']) {
   const target=join(finalOut,raw);if(existsSync(target))rmSync(target,{recursive:true});
 }
@@ -92,5 +64,5 @@ for (const name of [...files.map(file=>file.name),'SHA256SUMS.txt','build.json']
   if (existsSync(target)) rmSync(target,{recursive:true});
   run('/usr/bin/ditto',['--norsrc',join(out,name),target]);
 }
-writeFileSync(join(finalOut,'runtime.json'),JSON.stringify({root:out,nativeApp:app,helperApp:hasHelper?join(out,'Cursor Keep Legacy Migration.app'):null,legacyApp:existsSync(legacyApp)?legacyApp:null}));
+writeFileSync(join(finalOut,'runtime.json'),JSON.stringify({root:out,nativeApp:app,helperApp:hasHelper?join(out,'Cursor Keep Legacy Migration.app'):null}));
 console.log(JSON.stringify({app,dmg:join(finalOut,dmg.split('/').pop()!),sha256:hash,optionalLegacyHelper:hasHelper}));
