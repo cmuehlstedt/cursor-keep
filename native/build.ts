@@ -9,7 +9,7 @@ const root = resolve(import.meta.dir, '..'), native = join(root, 'native');
 // Sign and package outside them, then copy the completed artifacts back.
 const out = mkdtempSync('/private/tmp/cursor-keep-native-build-');
 const finalOut = join(native, 'artifacts'); mkdirSync(finalOut, {recursive: true});
-const version = '2.0.0';
+const version = '2.0.1';
 const architecture = process.arch === 'arm64' ? 'arm64' : process.arch === 'x64' ? 'x86_64' : null;
 if (!architecture) throw Error('This build script supports macOS arm64 or x86_64 hosts.');
 function run(command: string, args: string[], cwd = root) { return execFileSync(command, args, {cwd, encoding: 'utf8', stdio: ['ignore','pipe','pipe']}); }
@@ -34,7 +34,7 @@ if (resourceBundle) run('/usr/bin/ditto',[join(binaryDirectory,resourceBundle),j
 const iconset = join(mkdtempSync(join(out,'icon-')),'App.iconset');mkdirSync(iconset);
 for (const size of [16,32,128,256,512]) for (const scale of [1,2]) writeFileSync(join(iconset,`icon_${size}x${size}${scale===2?'@2x':''}.png`),icon(size*scale));
 run('/usr/bin/iconutil',['-c','icns',iconset,'-o',join(resources,'App.icns')]);
-plist(join(contents,'Info.plist'),{CFBundleName:'Cursor Keep',CFBundleDisplayName:'Cursor Keep',CFBundleIdentifier:'com.pcbstudios.cursornotes',CFBundleExecutable:'CursorKeep',CFBundlePackageType:'APPL',CFBundleShortVersionString:version,CFBundleVersion:'20000',CFBundleIconFile:'App',LSMinimumSystemVersion:'13.0',LSUIElement:true,NSHighResolutionCapable:true,NSPrincipalClass:'NSApplication'});
+plist(join(contents,'Info.plist'),{CFBundleName:'Cursor Keep',CFBundleDisplayName:'Cursor Keep',CFBundleIdentifier:'com.pcbstudios.cursornotes',CFBundleExecutable:'CursorKeep',CFBundlePackageType:'APPL',CFBundleShortVersionString:version,CFBundleVersion:'20001',CFBundleIconFile:'App',LSMinimumSystemVersion:'13.0',LSUIElement:true,NSHighResolutionCapable:true,NSPrincipalClass:'NSApplication'});
 run('/usr/bin/xattr',['-cr',app]);
 run('/usr/bin/codesign',['--force','--deep','--sign','-',app]);run('/usr/bin/codesign',['--verify','--deep','--strict',app]);
 const staging = mkdtempSync(join(out,'dmg-'));run('/usr/bin/ditto',[app,join(staging,'Cursor Keep.app')]);

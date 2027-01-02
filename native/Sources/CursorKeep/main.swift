@@ -155,6 +155,38 @@ func argument(_ name: String) -> String? { let a = CommandLine.arguments; guard 
         stage("complete")
         panel.displayIfNeeded(); try await Task.sleep(nanoseconds:100_000_000)
         if let view = panel.contentView, let rep = view.bitmapImageRepForCachingDisplay(in:view.bounds) { view.cacheDisplay(in:view.bounds,to:rep); let corners = [(0,0),(rep.pixelsWide-1,0),(0,rep.pixelsHigh-1),(rep.pixelsWide-1,rep.pixelsHigh-1)]; checks["transparentRoundedCorners"] = corners.allSatisfy { (rep.colorAt(x:$0.0,y:$0.1)?.alphaComponent ?? 1) < 0.01 }; checks["opaqueInterior"] = (rep.colorAt(x:rep.pixelsWide/2,y:rep.pixelsHigh/2)?.alphaComponent ?? 0) > 0.99; checks["frameBorderInsideBounds"] = frameBorderIsInset(rep,points:view.bounds.width); checks["fontSmoothingMatchesReference"] = UserDefaults.standard.integer(forKey:"AppleFontSmoothing")==0 }
+        func crashFixtureEditor(_ view: NSView?) -> FocusedNoteView? {
+            guard let view else { return nil }
+            if let text = view as? FocusedNoteView { return text }
+            for child in view.subviews {
+                if let text = crashFixtureEditor(child) { return text }
+            }
+            return nil
+        }
+        model.view = "editor"
+        if !panel.isVisible { toggle() }
+        model.edit("Saved note 👩‍💻")
+        try await Task.sleep(nanoseconds:150_000_000)
+        panel.contentView?.layoutSubtreeIfNeeded()
+        if let editor = crashFixtureEditor(panel.contentView) {
+            checks["unicodeNoteReopens"] = editor.string == "Saved note 👩‍💻"
+            editor.setSelectedRange(NSRange(location: editor.string.utf16.count,length:0))
+            editor.setMarkedText("漢字", selectedRange:NSRange(location:2,length:0), replacementRange:NSRange(location:NSNotFound,length:0))
+            model.edit("External update while typing")
+            try await Task.sleep(nanoseconds:120_000_000)
+            panel.contentView?.layoutSubtreeIfNeeded()
+            checks["doesNotReplaceMarkedText"] = editor.hasMarkedText() && editor.string.contains("漢字")
+            editor.unmarkText()
+            let original = model.data.active
+            model.newNote()
+            try await Task.sleep(nanoseconds:120_000_000)
+            checks["freshEditorAfterNoteSwitch"] = crashFixtureEditor(panel.contentView).map { $0 !== editor && $0.string.isEmpty } ?? false
+            model.select(original)
+            try await Task.sleep(nanoseconds:120_000_000)
+            checks["oldNoteReopensAfterSwitch"] = crashFixtureEditor(panel.contentView)?.string == model.data.current.text
+        } else {
+            checks["editorRegressionWindowAvailable"] = false
+        }
         try EncryptedStore.atomicWrite(Data(try archiveDigest(model.data).utf8),to:root.appendingPathComponent("expected-restart-digest"))
         try EncryptedStore.atomicWrite(JSONEncoder().encode(checks),to:root.appendingPathComponent("results.json")); guard checks.values.allSatisfy({$0}) else { throw KeepError.invalidData }
     }

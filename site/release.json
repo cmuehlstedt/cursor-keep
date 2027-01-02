@@ -1,11 +1,11 @@
 {
-  "version": "2.0.0",
-  "file": "Cursor-Keep-2.0.0-arm64-preview.dmg",
-  "bytes": 567456,
-  "sha256": "160f8a828c5a36b6fcbd874711ded0db91e423dc668a72475fba0ee2613e12da",
+  "version": "2.0.1",
+  "file": "Cursor-Keep-2.0.1-arm64-notarized.dmg",
+  "bytes": 592924,
+  "sha256": "c4899858b81ca56bd68dd77c3ad7508d6f0084b01f4f6470789729e38aa53bc8",
   "migration": {
-    "file": "Cursor-Keep-Legacy-Migration-2.0.0-arm64.dmg",
-    "bytes": 130539899,
-    "sha256": "74cbdd8e965d3ea92047e18bb0c36eca9ce84280f585f073ba4866a4f3ddde30"
+    "file": "Cursor-Keep-Legacy-Migration-2.0.1-arm64.dmg",
+    "bytes": 131701369,
+    "sha256": "1d4933daf20531b025c1aa22306daf7f5857692b18a4be9948e808ae8ef5b654"
   }
 }

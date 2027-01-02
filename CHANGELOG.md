@@ -1,9 +1,10 @@
 # Changelog
 
-## 2.0.1 — 2026-12-29
-<!-- release: 0b3961ce3cb18944db74a0cd9c5fed2cdb7f10f8 -->
+## 2.0.1 — 2027-01-02
 
-Website downloads now use the published native Swift 2.0.0 installer. Website release metadata and signing/platform notes are current; the native app bundle version remains 2.0.0.
+Fixed the note editor lifecycle when opening and switching notes. Saved Unicode text and marked-text input remain intact when the editor updates, and switching notes creates the correct editor state.
+
+Published the matching native 2.0.1 installer, signed with Developer ID and notarized by Apple. The optional encrypted-note migration helper remains ad-hoc signed and uses the exact matching signature pin. The initial December 29 website-only update linked to native 2.0.0; the current installer now carries version 2.0.1.
 
 [GitHub releases](https://github.com/suitablebat9/cursor-keep/releases) list published macOS installers. Versions 1.2.0 and 1.2.1 recorded website changes; the previous published macOS installer was v1.1.0.
 

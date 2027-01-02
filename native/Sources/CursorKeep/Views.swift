@@ -12,25 +12,44 @@ final class FocusedNoteView: NSTextView {
 struct NoteEditor: NSViewRepresentable {
     @ObservedObject var model: Model
     final class Coordinator: NSObject, NSTextViewDelegate {
-        var model: Model; var id = ""
-        init(_ m: Model) { model = m }
-        func textDidChange(_ notification: Notification) { if let t = notification.object as? NSTextView { model.edit(t.string) } }
+        let model: Model; let id: String
+        var applyingModelText = false
+        init(_ m: Model) { model = m; id = m.data.active }
+        func textDidChange(_ notification: Notification) { if model.data.active == id, !applyingModelText, let t = notification.object as? NSTextView, t.string != model.data.current.text { model.edit(t.string) } }
     }
     func makeCoordinator() -> Coordinator { Coordinator(model) }
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSScrollView(); scroll.hasVerticalScroller = true; scroll.drawsBackground = false; scroll.borderType = .noBorder
         let text = FocusedNoteView(); text.isRichText = false; text.isAutomaticQuoteSubstitutionEnabled = false; text.isAutomaticDashSubstitutionEnabled = false; text.isAutomaticSpellingCorrectionEnabled = true; text.isContinuousSpellCheckingEnabled = true; text.allowsUndo = true; text.font = .systemFont(ofSize:14); text.textColor = NSColor(Palette.text); text.insertionPointColor = NSColor(Palette.text); text.drawsBackground = false; text.textContainerInset = NSSize(width:12,height:13); text.textContainer?.lineFragmentPadding = 4
         let p = NSMutableParagraphStyle(); p.minimumLineHeight = 22; p.maximumLineHeight = 22; text.defaultParagraphStyle = p; text.typingAttributes = Self.attributes
-        text.isVerticallyResizable = true; text.isHorizontallyResizable = false; text.autoresizingMask = [.width]; text.textContainer?.widthTracksTextView = true; text.delegate = context.coordinator; text.setAccessibilityLabel("Note")
+        text.isVerticallyResizable = true; text.isHorizontallyResizable = false; text.autoresizingMask = [.width]; text.textContainer?.widthTracksTextView = true; let initial = model.data.current.text
+        text.textStorage?.setAttributedString(NSAttributedString(string: initial, attributes: Self.attributes))
+        text.typingAttributes = Self.attributes
+        text.setSelectedRange(NSRange(location: initial.utf16.count,length:0))
+        text.delegate = context.coordinator; text.setAccessibilityLabel("Note")
         scroll.documentView = text; return scroll
     }
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         guard let text = scroll.documentView as? NSTextView else { return }
-        let switched = context.coordinator.id != model.data.active
-        if switched || text.string != model.data.current.text { text.string = model.data.current.text; text.textStorage?.setAttributes(Self.attributes,range:NSRange(location:0,length:(text.string as NSString).length)); text.typingAttributes = Self.attributes; if switched { text.undoManager?.removeAllActions(); text.setSelectedRange(NSRange(location:(text.string as NSString).length,length:0)) } }
-        context.coordinator.id = model.data.active
-        if switched { DispatchQueue.main.async { if scroll.window?.isKeyWindow == true && scroll.window?.isVisible == true { scroll.window?.makeFirstResponder(text) } } }
+        let coordinator = context.coordinator
+        guard coordinator.id == model.data.active, text.string != model.data.current.text else { return }
+        // Restore text outside SwiftUI layout, and never replace marked input.
+        DispatchQueue.main.async { [weak text, weak coordinator] in
+            guard let text, let coordinator, coordinator.id == coordinator.model.data.active,
+                  !text.hasMarkedText(), let storage = text.textStorage else { return }
+            let next = coordinator.model.data.current.text
+            guard text.string != next else { return }
+            let selection = text.selectedRange()
+            coordinator.applyingModelText = true
+            defer { coordinator.applyingModelText = false }
+            storage.setAttributedString(NSAttributedString(string: next, attributes: Self.attributes))
+            text.typingAttributes = Self.attributes
+            let length = next.utf16.count
+            let location = min(selection.location, length)
+            text.setSelectedRange(NSRange(location: location,length:min(selection.length,length-location)))
+        }
     }
+
     static var attributes: [NSAttributedString.Key:Any] { let p = NSMutableParagraphStyle(); p.minimumLineHeight = 22; p.maximumLineHeight = 22; return [.font:NSFont.systemFont(ofSize:14),.foregroundColor:NSColor(Palette.text),.paragraphStyle:p] }
 }
 
@@ -80,7 +99,7 @@ struct KeepView: View {
     @ObservedObject var model: Model
     var body: some View {
         VStack(spacing:0) {
-            if model.view == "editor" { NoteEditor(model:model).overlay(alignment:.topLeading) { if model.data.current.text.isEmpty { Text("Write…").font(.system(size:14)).foregroundColor(Palette.muted.opacity(0.5)).padding(.leading,16).padding(.top,17).allowsHitTesting(false) } } }
+            if model.view == "editor" { NoteEditor(model:model).id(model.data.active).overlay(alignment:.topLeading) { if model.data.current.text.isEmpty { Text("Write…").font(.system(size:14)).foregroundColor(Palette.muted.opacity(0.5)).padding(.leading,16).padding(.top,17).allowsHitTesting(false) } } }
             else if model.view == "list" {
                 ScrollView { LazyVStack(spacing:0) { ForEach(model.data.notes.sorted { $0.updated > $1.updated }) { note in HStack(spacing:4) {
                     Button { model.select(note.id) } label: { VStack(alignment:.leading,spacing:5) { Text(note.text.trimmingCharacters(in:.whitespacesAndNewlines).split(separator:"\n").first.map(String.init) ?? "Untitled").font(.system(size:13)).foregroundColor(note.id == model.data.active ? Palette.accent:Palette.text).lineLimit(1).frame(height:referenceLineHeight(13),alignment:.top); Text(noteTimestamp(note.updated)).font(.system(size:11)).foregroundColor(Palette.muted).frame(height:referenceLineHeight(11),alignment:.top) }.frame(maxWidth:.infinity,alignment:.leading).padding(.vertical,11).padding(.horizontal,8).background(note.id == model.data.active ? Palette.accent.opacity(0.12):.clear).cornerRadius(5) }.buttonStyle(.plain).accessibilityElement(children:.combine)
